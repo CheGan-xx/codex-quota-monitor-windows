@@ -1,0 +1,73 @@
+# 推荐直接运行 Install-CodexHooks.ps1；下面内容仅用于手动配置。
+# 将 C:\Apps\CodexQuotaMonitor 替换为实际且固定的解压目录。
+# 合并到 %USERPROFILE%\.codex\config.toml 后，重启 Codex，并用 /hooks 检查和信任命令。
+
+[[hooks.SessionStart]]
+matcher = "*"
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "powershell.exe -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command \"& 'C:\\Apps\\CodexQuotaMonitor\\CodexQuotaMonitor.exe' status idle SessionStart\""
+timeout = 5
+statusMessage = "Codex 状态：空闲"
+
+[[hooks.UserPromptSubmit]]
+[[hooks.UserPromptSubmit.hooks]]
+type = "command"
+command = "powershell.exe -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command \"& 'C:\\Apps\\CodexQuotaMonitor\\CodexQuotaMonitor.exe' status working UserPromptSubmit\""
+timeout = 5
+statusMessage = "Codex 状态：工作中"
+
+[[hooks.PreToolUse]]
+matcher = "*"
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "powershell.exe -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command \"& 'C:\\Apps\\CodexQuotaMonitor\\CodexQuotaMonitor.exe' status working PreToolUse\""
+timeout = 5
+statusMessage = "Codex 状态：工作中"
+
+[[hooks.PostToolUse]]
+matcher = "*"
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = "powershell.exe -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command \"& 'C:\\Apps\\CodexQuotaMonitor\\CodexQuotaMonitor.exe' status working PostToolUse\""
+timeout = 5
+statusMessage = "Codex 状态：工作中"
+
+[[hooks.PermissionRequest]]
+matcher = "*"
+[[hooks.PermissionRequest.hooks]]
+type = "command"
+command = "powershell.exe -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command \"& 'C:\\Apps\\CodexQuotaMonitor\\CodexQuotaMonitor.exe' status waiting PermissionRequest\""
+timeout = 5
+statusMessage = "Codex 状态：等待处理"
+
+[[hooks.SubagentStart]]
+matcher = "*"
+[[hooks.SubagentStart.hooks]]
+type = "command"
+command = "powershell.exe -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command \"& 'C:\\Apps\\CodexQuotaMonitor\\CodexQuotaMonitor.exe' status working SubagentStart\""
+timeout = 5
+statusMessage = "Codex 状态：工作中"
+
+[[hooks.SubagentStop]]
+matcher = "*"
+[[hooks.SubagentStop.hooks]]
+type = "command"
+command = "powershell.exe -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command \"& 'C:\\Apps\\CodexQuotaMonitor\\CodexQuotaMonitor.exe' status working SubagentStop\""
+timeout = 5
+statusMessage = "Codex 状态：工作中"
+
+[[hooks.Stop]]
+[[hooks.Stop.hooks]]
+type = "command"
+command = "powershell.exe -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command \"& 'C:\\Apps\\CodexQuotaMonitor\\CodexQuotaMonitor.exe' status done Stop\""
+timeout = 5
+statusMessage = "Codex 状态：已完成"
+
+[[hooks.SessionEnd]]
+matcher = "*"
+[[hooks.SessionEnd.hooks]]
+type = "command"
+command = "powershell.exe -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command \"& 'C:\\Apps\\CodexQuotaMonitor\\CodexQuotaMonitor.exe' status idle SessionEnd\""
+timeout = 3
+statusMessage = "Codex 状态：空闲"

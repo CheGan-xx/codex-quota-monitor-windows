@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+publish/
+artifacts/
+.dotnet-cli/
+.dotnet-home/
+.protocol-schema/
+generated-images/
+*.user
+*.suo
+*.tmp
+ui-preview*.png
+icon-extracted-preview.png
+.vs/
+.idea/
+.vscode/
+.tools/

@@ -1,0 +1,158 @@
+<Window x:Class="CodexQuotaMonitor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CodexQuotaMonitor"
+        Title="Codex 额度与状态" Icon="Assets/CodexQuotaMonitor.ico"
+        Width="500" Height="224" MinWidth="500" MinHeight="224"
+        WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
+        Background="Transparent" FontFamily="Segoe UI Variable Text, Segoe UI"
+        WindowStartupLocation="Manual" Topmost="True" ShowInTaskbar="True">
+  <Grid>
+  <Border Background="{StaticResource WindowBackground}" BorderBrush="#24262C" BorderThickness="1" CornerRadius="18">
+    <Grid Margin="13,10,13,11">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="28" />
+        <RowDefinition Height="151" />
+        <RowDefinition Height="23" />
+      </Grid.RowDefinitions>
+
+      <Grid Grid.Row="0" MouseLeftButtonDown="HeaderMouseLeftButtonDown">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="CODEX" FontSize="11" FontWeight="SemiBold" Foreground="#E8E9EC" />
+          <Border Width="1" Height="11" Background="#373A42" Margin="9,0" />
+          <TextBlock Text="QUOTA" FontSize="10" Foreground="#777C87" />
+          <TextBlock x:Name="SubtitleText" Text="连接中" Margin="12,0,0,0" FontSize="10" Foreground="#666B75" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal">
+          <Button x:Name="RefreshButton" Style="{StaticResource IconButton}" Click="RefreshButtonClick" Content="↻" FontFamily="Segoe UI Symbol" FontSize="14" ToolTip="立即刷新" />
+          <Button x:Name="SettingsButton" Style="{StaticResource IconButton}" Click="SettingsButtonClick" Content="⚙" FontFamily="Segoe UI Symbol" ToolTip="设置" />
+          <Button Style="{StaticResource IconButton}" Click="MinimizeButtonClick" Content="—" FontFamily="Segoe UI" ToolTip="最小化" />
+          <Button Style="{StaticResource IconButton}" Click="CloseButtonClick" Content="×" FontFamily="Segoe UI" FontSize="15" ToolTip="关闭" />
+        </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="1" Margin="0,4,0,5">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="72" />
+          <ColumnDefinition Width="192" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#17191D" BorderBrush="#24272D" BorderThickness="1" CornerRadius="15" Margin="0,0,8,0" ToolTip="Codex 任务状态：红灯等待处理，黄灯工作中，绿灯已完成，暗灯空闲">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Ellipse x:Name="RedLight" Grid.Row="0" Width="31" Height="31" Fill="#612A27" Stroke="#733430" StrokeThickness="1" VerticalAlignment="Center" />
+            <Ellipse x:Name="YellowLight" Grid.Row="1" Width="31" Height="31" Fill="#655718" Stroke="#766722" StrokeThickness="1" VerticalAlignment="Center" />
+            <Ellipse x:Name="GreenLight" Grid.Row="2" Width="31" Height="31" Fill="#1F5A35" Stroke="#2E6742" StrokeThickness="1" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <Border Grid.Column="1" Background="{StaticResource PanelBackground}" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="15" Margin="0,0,8,0">
+          <Grid Margin="10,7,10,8">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*" />
+              <RowDefinition Height="30" />
+            </Grid.RowDefinitions>
+            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+              <local:CircularGauge x:Name="MainGauge" Width="105" Height="105" Value="0" StrokeThickness="13" TrackBrush="#30333A" IndicatorBrush="{StaticResource Accent}" />
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock x:Name="GaugePercentText" Text="—" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="30" FontWeight="Light" HorizontalAlignment="Center" />
+                <TextBlock Text="剩余" FontSize="9" Foreground="#6F747E" HorizontalAlignment="Center" Margin="0,-2,0,0" />
+              </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1" Margin="2,2,2,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <StackPanel>
+                <TextBlock x:Name="MainMetricLabel" Text="额度" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock x:Name="MainWindowHint" Text="—" FontSize="9" Foreground="#666B75" />
+              </StackPanel>
+              <TextBlock x:Name="GaugeCountdownText" Grid.Column="1" Text="--:--:--" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="#A7ABB3" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+          </Grid>
+        </Border>
+
+        <Border Grid.Column="2" Background="{StaticResource PanelBackground}" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="15">
+          <Grid Margin="15,12,15,11">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*" />
+              <RowDefinition Height="1" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="本机今日 token" FontSize="11" FontWeight="SemiBold" />
+                <TextBlock x:Name="TodayTokenHint" Text="本地日期" Margin="0,3,0,0" FontSize="9" Foreground="#6E737D" />
+              </StackPanel>
+              <TextBlock x:Name="TodayTokenText" Grid.Column="1" Text="—" FontFamily="Cascadia Mono, Consolas" FontSize="20" FontWeight="Light" Foreground="#D9DBDF" VerticalAlignment="Center" />
+            </Grid>
+            <Border Grid.Row="1" Background="#30333A" />
+            <Grid Grid.Row="2">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="本机累计 token" FontSize="11" FontWeight="SemiBold" />
+                <TextBlock x:Name="LifetimeTokenHint" Text="账户统计" Margin="0,3,0,0" FontSize="9" Foreground="#6E737D" />
+              </StackPanel>
+              <TextBlock x:Name="LifetimeTokenText" Grid.Column="1" Text="—" FontFamily="Cascadia Mono, Consolas" FontSize="20" FontWeight="Light" Foreground="#D9DBDF" VerticalAlignment="Center" />
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <Grid Grid.Row="2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Ellipse x:Name="ConnectionDot" Width="6" Height="6" Fill="#E0A72F" VerticalAlignment="Center" Margin="2,0,7,0" />
+        <TextBlock x:Name="StatusText" Grid.Column="1" Text="正在读取本机额度" FontSize="9.5" Foreground="#70757F" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="ActivityStateText" Grid.Column="2" Text="空闲 · 待命" FontSize="9" Foreground="#70757F" VerticalAlignment="Center" />
+      </Grid>
+    </Grid>
+  </Border>
+
+  <Popup x:Name="SettingsPopup" PlacementTarget="{Binding ElementName=SettingsButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" HorizontalOffset="-158" VerticalOffset="5">
+    <Border Width="190" Background="#202228" BorderBrush="#343740" BorderThickness="1" CornerRadius="11" Padding="13">
+      <Border.Effect>
+        <DropShadowEffect Color="Black" BlurRadius="18" ShadowDepth="4" Opacity="0.42" />
+      </Border.Effect>
+      <StackPanel>
+        <TextBlock Text="显示设置" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,10" />
+        <Grid Margin="0,0,0,9">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="82" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="自动刷新" FontSize="11" Foreground="#9A9EA7" VerticalAlignment="Center" />
+          <ComboBox x:Name="RefreshIntervalComboBox" Grid.Column="1" Height="25" FontSize="11" SelectionChanged="RefreshIntervalChanged">
+            <ComboBoxItem Tag="30">30 秒</ComboBoxItem>
+            <ComboBoxItem Tag="60" IsSelected="True">1 分钟</ComboBoxItem>
+            <ComboBoxItem Tag="120">2 分钟</ComboBoxItem>
+            <ComboBoxItem Tag="300">5 分钟</ComboBoxItem>
+          </ComboBox>
+        </Grid>
+        <CheckBox x:Name="TopmostCheckBox" Content="窗口始终置顶" IsChecked="True" Margin="0,0,0,9" Checked="TopmostChanged" Unchecked="TopmostChanged" />
+        <CheckBox x:Name="StartupCheckBox" Content="登录 Windows 后自动启动" Checked="StartupChanged" Unchecked="StartupChanged" />
+      </StackPanel>
+    </Border>
+  </Popup>
+  </Grid>
+</Window>

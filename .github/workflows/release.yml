@@ -1,0 +1,32 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish
+        run: dotnet publish .\CodexQuotaMonitor\CodexQuotaMonitor.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o .\package
+      - name: Add helper files
+        shell: pwsh
+        run: |
+          Copy-Item .\Install-CodexHooks.ps1, .\hooks.windows.example.toml, .\启动Codex额度.cmd, .\README.md, .\LICENSE .\package\
+          New-Item -ItemType Directory .\package\docs, .\package\scripts -Force | Out-Null
+          Copy-Item .\docs\screenshot.png .\package\docs\
+          Copy-Item .\scripts\Test-TrafficLight.ps1, .\scripts\Test-HookMapping.ps1, .\scripts\Test-HookInstaller.ps1 .\package\scripts\
+          Compress-Archive -Path .\package\* -DestinationPath .\CodexQuotaMonitor-${{ github.ref_name }}-win-x64.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: CodexQuotaMonitor-${{ github.ref_name }}-win-x64.zip
+          generate_release_notes: true
